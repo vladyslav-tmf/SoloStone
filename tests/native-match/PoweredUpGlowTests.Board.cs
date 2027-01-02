@@ -42,7 +42,11 @@ internal static partial class PoweredUpGlowTests
             bool heroPower = Cards.FromId(id).Type == CardType.HERO_POWER;
             if (heroPower) new SabberStoneCore.Tasks.SimpleTasks.ReplaceHeroPower(Cards.FromId(id)).Process(f.Game, f.Player, f.Player.Hero, null);
             IPlayable card = heroPower ? f.Player.Hero.HeroPower : InPlay(id, f.Player);
+            f.Flush();
             arrange(f, met);
+            var preFlush = f.Match.SnapshotVisibleTransportTags(card);
+            Check((preFlush.TryGetValue((int)GameTag.POWERED_UP, out int preActual) ? preActual : 0) == (met ? 1 : 0),
+                id + " pre-flush snapshot expected " + (met ? 1 : 0) + ", got " + preActual);
             f.Flush();
             f.Expected(card, met ? 1 : 0, id + " in play, condition=" + met);
             f.Mana(10);
@@ -83,6 +87,9 @@ internal static partial class PoweredUpGlowTests
 
         owner.BoardZone.Remove(second);
         owner.GraveyardZone.Add(second);
+        var destroyedPreFlush = f.Match.SnapshotVisibleTransportTags(second);
+        Check((destroyedPreFlush.TryGetValue((int)GameTag.POWERED_UP, out int destroyedActual) ? destroyedActual : 0) == 1,
+            "destroyed volcano historical snapshot keeps published glow until reset flushes, got " + destroyedActual);
         f.Flush();
         f.Expected(second, 0, "destroyed volcano");
 

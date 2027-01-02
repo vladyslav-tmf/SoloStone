@@ -47,6 +47,8 @@ namespace SabberStoneCore.Model
             else if (Conditions.TryGetValue(original.Id, out var condition)) Register(copy, condition);
         }
 
+        public static bool HasInPlayCondition(Card card) => InPlayConditions.ContainsKey(card.Id);
+
         public static bool HasCondition(Card card) => Conditions.ContainsKey(card.Id)
             || card[GameTag.OUTCAST] == 1 || card[KindredTag] == 1
             || card.Id == "CATA_470t1" && GeneratedDefinitionRules.Parts(card).Any(HasCondition);

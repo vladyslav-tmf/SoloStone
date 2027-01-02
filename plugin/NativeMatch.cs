@@ -7141,7 +7141,10 @@ public sealed class NativeMatch
         }
         var historical = new Dictionary<int, int>(cached);
 #if ENGINE_SOURCE || STANDARD_PROOF
-        if (entity.Card[(GameTag)1333] == 1 && cached.ContainsKey((int)GameTag.POWERED_UP))
+        if ((entity.Card[(GameTag)1333] == 1 && cached.ContainsKey((int)GameTag.POWERED_UP))
+            || (entity == entity.Controller?.Hero?.HeroPower
+                && (HasPoweredUpHighlight(entity) || poweredUpHighlights.Contains(entity.Id))
+                && (cached.ContainsKey((int)GameTag.POWERED_UP) || PoweredUpHighlight(entity) == 1)))
             historical[(int)GameTag.POWERED_UP] = PoweredUpHighlight(entity);
 #endif
         return AuditReturnReferences(historical);
